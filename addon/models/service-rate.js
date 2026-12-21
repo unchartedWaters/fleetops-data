@@ -41,6 +41,14 @@ export default class ServiceRate extends Model {
     @attr('string', { defaultValue: 'km' }) max_distance_unit;
     @attr('number', { defaultValue: 1 }) max_distance;
     @attr('string') algorithm;
+    @attr('string') oversize_length;
+    @attr('string') oversize_width;
+    @attr('string') oversize_height;
+    @attr('string') oversize_dimensions_unit;
+    @attr('string') overweight;
+    @attr('string') max_weight;
+    @attr('string') weight_limit_unit;
+    @attr('string') oversize_fee;
     @attr('string') rate_calculation_method;
     @attr('string') cod_calculation_method;
     @attr('string') cod_flat_fee;
