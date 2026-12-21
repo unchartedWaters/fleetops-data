@@ -41,6 +41,16 @@ export default class ServiceRate extends Model {
     @attr('string', { defaultValue: 'km' }) max_distance_unit;
     @attr('number', { defaultValue: 1 }) max_distance;
     @attr('string') algorithm;
+    @attr('number', { defaultValue: 1 }) base_quantity;
+    @attr('string') oversize_length;
+    @attr('string') oversize_width;
+    @attr('string') oversize_height;
+    @attr('string') oversize_dimensions_unit;
+    @attr('string') overweight;
+    @attr('string') max_weight;
+    @attr('string') weight_limit_unit;
+    @attr('string') oversize_fee;
+    @attr('string') overweight_fee;
     @attr('string') rate_calculation_method;
     @attr('string') cod_calculation_method;
     @attr('string') cod_flat_fee;
@@ -125,6 +135,10 @@ export default class ServiceRate extends Model {
         return this.rate_calculation_method === 'per_drop';
     }
 
+    @computed('rate_calculation_method') get isPerPackage() {
+        return this.rate_calculation_method === 'per_package';
+    }
+
     @computed('rate_calculation_method') get isAlgorithm() {
         return this.rate_calculation_method === 'algo';
     }
@@ -154,6 +168,7 @@ export default class ServiceRate extends Model {
         'max_distance',
         'rate_calculation_method',
         'isPerDrop',
+        'isPerPackage',
         'isMultiZoneDistance'
     )
     get rateFees() {
@@ -191,13 +206,15 @@ export default class ServiceRate extends Model {
             return Array.from(deduped.values()).sort((a, b) => (Number(b.priority) || 0) - (Number(a.priority) || 0));
         }
 
-        if (this.isPerDrop) {
+        if (this.isPerDrop || this.isPerPackage) {
             const deduped = new Map();
+            // A per-package band is charged once ('waypoint') or per drop-off ('per_waypoint').
+            const units = this.isPerPackage ? ['waypoint', 'per_waypoint'] : ['waypoint'];
 
             existing
-                .filter((r) => r.unit === 'waypoint')
+                .filter((r) => units.includes(r.unit))
                 .forEach((fee) => {
-                    const key = `drop:${fee.min}:${fee.max}:${fee.unit}`;
+                    const key = `drop:${Number(fee.min)}:${Number(fee.max) || 0}:${fee.unit}`; // an open-ended band is max 0 once saved, null before
                     const current = deduped.get(key);
 
                     if (!current || rankFee(fee) >= rankFee(current)) {
@@ -277,7 +294,7 @@ export default class ServiceRate extends Model {
         // Remove all existing per-drop fees
         const existingFees = this.rate_fees.toArray();
         existingFees.forEach((fee) => {
-            if (fee.unit === 'waypoint') {
+            if (fee.unit === 'waypoint' || fee.unit === 'per_waypoint') {
                 this.rate_fees.removeObject(fee);
                 fee.destroyRecord();
             }
