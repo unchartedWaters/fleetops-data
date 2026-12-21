@@ -12,6 +12,40 @@ module('Unit | Model | service rate', function (hooks) {
         assert.ok(model);
     });
 
+    test('rateFees returns per-package bands of both units sorted by min, without duplicates', function (assert) {
+        const store = this.owner.lookup('service:store');
+        const serviceRate = store.createRecord('service-rate', { rate_calculation_method: 'per_package' });
+
+        serviceRate.rate_fees.pushObjects([
+            store.createRecord('service-rate-fee', { min: 4, max: 0, unit: 'per_waypoint', fee: 400 }),
+            store.createRecord('service-rate-fee', { min: 4, max: 0, unit: 'per_waypoint', fee: 400 }),
+            store.createRecord('service-rate-fee', { min: 1, max: 3, unit: 'waypoint', fee: 1200 }),
+            store.createRecord('service-rate-fee', { distance: 0, fee: 50 }),
+        ]);
+
+        assert.true(serviceRate.isPerPackage);
+        assert.deepEqual(
+            serviceRate.rateFees.map((fee) => [fee.min, fee.unit]),
+            [
+                [1, 'waypoint'],
+                [4, 'per_waypoint'],
+            ]
+        );
+    });
+
+    test('resetPerDropFees also removes per-package bands charged per drop-off', function (assert) {
+        const store = this.owner.lookup('service:store');
+        const serviceRate = store.createRecord('service-rate', { rate_calculation_method: 'per_package' });
+
+        serviceRate.rate_fees.pushObjects([store.createRecord('service-rate-fee', { min: 4, unit: 'per_waypoint', fee: 400 })]);
+        serviceRate.resetPerDropFees();
+
+        assert.deepEqual(
+            serviceRate.rateFees.map((fee) => fee.unit),
+            ['waypoint']
+        );
+    });
+
     test('rateFees returns per-drop fees sorted by min when using per_drop', function (assert) {
         const store = this.owner.lookup('service:store');
         const serviceRate = store.createRecord('service-rate', {
