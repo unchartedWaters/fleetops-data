@@ -49,6 +49,7 @@ export default class ServiceRate extends Model {
     @attr('string') max_weight;
     @attr('string') weight_limit_unit;
     @attr('string') oversize_fee;
+    @attr('string') overweight_fee;
     @attr('string') rate_calculation_method;
     @attr('string') cod_calculation_method;
     @attr('string') cod_flat_fee;
