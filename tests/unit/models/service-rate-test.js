@@ -18,7 +18,7 @@ module('Unit | Model | service rate', function (hooks) {
 
         serviceRate.rate_fees.pushObjects([
             store.createRecord('service-rate-fee', { min: 4, max: 0, unit: 'per_waypoint', fee: 400 }),
-            store.createRecord('service-rate-fee', { min: 4, max: 0, unit: 'per_waypoint', fee: 400 }),
+            store.createRecord('service-rate-fee', { min: 4, max: null, unit: 'per_waypoint', fee: 400 }),
             store.createRecord('service-rate-fee', { min: 1, max: 3, unit: 'waypoint', fee: 1200 }),
             store.createRecord('service-rate-fee', { distance: 0, fee: 50 }),
         ]);

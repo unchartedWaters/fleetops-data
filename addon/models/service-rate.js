@@ -212,7 +212,7 @@ export default class ServiceRate extends Model {
             existing
                 .filter((r) => units.includes(r.unit))
                 .forEach((fee) => {
-                    const key = `drop:${fee.min}:${fee.max}:${fee.unit}`;
+                    const key = `drop:${Number(fee.min)}:${Number(fee.max) || 0}:${fee.unit}`; // an open-ended band is max 0 once saved, null before
                     const current = deduped.get(key);
 
                     if (!current || rankFee(fee) >= rankFee(current)) {
